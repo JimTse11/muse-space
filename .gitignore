@@ -1,0 +1,12 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local tooling (this project itself has zero dependencies)
+node_modules/
+.env
+.env.*
+!.env.example

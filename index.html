@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muse 空间 · 脱敏开源示例</title>
+  <meta name="description" content="夜景三层玻璃楼 AI 团队空间的零依赖脱敏开源示例，全部为虚构示例数据。">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">OPEN SOURCE DEMO</p>
+      <h1>Muse 空间</h1>
+      <p class="subtitle">三层玻璃楼 AI 团队协作空间 · 脱敏开源版</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="sample-badge">示例数据</span>
+      <button type="button" id="refreshStatusBtn">刷新示例状态</button>
+      <button type="button" id="expireStatusBtn">模拟状态过期</button>
+      <button type="button" id="resetBtn" class="danger-outline">恢复示例数据</button>
+    </div>
+  </header>
+
+  <section class="status-strip" aria-label="席位状态说明">
+    <span><i class="dot online"></i>在线 / 忙碌</span>
+    <span><i class="dot standby"></i>待命</span>
+    <span><i class="dot offline"></i>离线</span>
+    <span><i class="dot unknown"></i>未知 / 已过期</span>
+    <span class="status-time">示例状态更新时间：<time id="updatedAt">—</time></span>
+    <span id="staleBadge" class="stale-badge" hidden>状态已过期（超过 15 分钟）</span>
+  </section>
+
+  <main class="layout">
+    <section class="building-wrap" aria-label="三层玻璃楼全景">
+      <div class="building" id="building">
+        <div class="roof" aria-hidden="true"><span></span></div>
+
+        <!-- 三楼：决策层 -->
+        <article class="floor floor-3" data-area="floor3">
+          <button type="button" class="floor-label" data-area-btn="floor3">
+            <strong>三楼 · 决策层</strong><span>查看详情</span>
+          </button>
+          <div class="scene scene-decision">
+            <div class="seat-slot" id="seatFloor3"></div>
+            <div class="strategy-board">
+              <p class="board-title">战略目标（示例）</p>
+              <p id="strategyDisplay" class="strategy-text"></p>
+              <div class="decision-summary" id="decisionSummary"></div>
+            </div>
+            <div class="window-lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </article>
+
+        <!-- 二楼：主脑层 -->
+        <article class="floor floor-2" data-area="floor2">
+          <button type="button" class="floor-label" data-area-btn="floor2">
+            <strong>二楼 · 主脑层</strong><span>查看详情</span>
+          </button>
+          <div class="scene scene-brain">
+            <div class="seat-slot" id="seatFloor2"></div>
+            <div class="tool-wall" aria-label="工具引擎墙（示例）">
+              <p class="board-title">工具引擎墙</p>
+              <ul>
+                <li>信息检索</li>
+                <li>浏览器</li>
+                <li>代码执行</li>
+                <li>文档处理</li>
+                <li>数据分析</li>
+                <li>自动化</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 一楼：模型工位 -->
+        <article class="floor floor-1" data-area="floor1">
+          <button type="button" class="floor-label" data-area-btn="floor1">
+            <strong>一楼 · 模型工位</strong><span>查看详情</span>
+          </button>
+          <div class="scene">
+            <div class="seat-grid" id="seatFloor1"></div>
+          </div>
+        </article>
+
+        <!-- 大堂：评审大屏 -->
+        <article class="floor lobby" data-area="lobby">
+          <button type="button" class="floor-label" data-area-btn="lobby">
+            <strong>大堂 · 评审大屏</strong><span>查看详情</span>
+          </button>
+          <div class="scene scene-lobby">
+            <div class="big-screen">
+              <p class="board-title">评审作战墙（示例）</p>
+              <div id="lobbyCandidates" class="lobby-candidates"></div>
+            </div>
+            <div class="lobby-desk" aria-hidden="true">
+              <div class="desk-top"></div>
+              <div class="desk-legs"><i></i><i></i></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+      <p class="hint">点击任意楼层或区域，在右侧打开详情。所有人物、事项与方案均为虚构示例。</p>
+    </section>
+
+    <aside class="panel" aria-label="交互面板">
+      <section class="card detail-card">
+        <p class="eyebrow">区域详情</p>
+        <h2 id="detailTitle">大堂 · 评审大屏</h2>
+        <p id="detailDesc"></p>
+        <ul id="detailList" class="detail-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>待拍板事项</h2>
+        <form id="decisionForm" class="stack-form">
+          <label>事项标题
+            <input id="decisionTitle" type="text" maxlength="80" placeholder="例如：示例事项：确认演示排期" required>
+          </label>
+          <label>补充说明
+            <input id="decisionDetail" type="text" maxlength="160" placeholder="可选，写清背景或选项">
+          </label>
+          <button type="submit" class="primary">新增待拍板事项</button>
+        </form>
+        <div id="decisionList" class="item-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>评审候选方案</h2>
+        <form id="candidateForm" class="stack-form">
+          <label>方案名称
+            <input id="candidateName" type="text" maxlength="60" placeholder="例如：示例方案 D" required>
+          </label>
+          <label>评分（0–100）
+            <input id="candidateScore" type="number" min="0" max="100" step="1" value="80" required>
+          </label>
+          <button type="submit" class="primary">新增候选方案</button>
+        </form>
+        <div id="candidateList" class="item-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>战略目标</h2>
+        <form id="strategyForm" class="stack-form">
+          <label>目标内容（示例，可编辑）
+            <textarea id="strategyInput" rows="3" maxlength="240"></textarea>
+          </label>
+          <button type="submit" class="primary">保存战略目标</button>
+        </form>
+        <p class="muted">修改会保存在浏览器 localStorage 中；点击顶部“恢复示例数据”可一键重置。</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <p>非官方开源示例项目，与相关商标方无隶属关系。界面中的状态、事项、方案与目标均为虚构示例数据。</p>
+  </footer>
+</body>
+</html>
